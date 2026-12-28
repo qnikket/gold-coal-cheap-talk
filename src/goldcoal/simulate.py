@@ -1,0 +1,75 @@
+"""A fake arXiv with known answers, used to test every estimator before it sees real data.
+
+People differ a lot in how much they write (gamma rates), and each person's rate is
+redrawn around their mean every month, so busy months are followed by ordinary ones.
+Volume grows and has seasons. Papers have teams; the lead usually clicks submit.
+"""
+import numpy as np
+import pandas as pd
+
+from .panel import CAP, mid
+
+
+def simulate(seed=0, people=9000, start="2022-01", end="2026-12", growth=0.012, season=0.15, heavy_growth=0.006,
+             team_mean=2.5, lead_submits=0.85, shared_names=0.02, cap_month=None, rotate=0.0, defer=0.0):
+    """Return (papers, truth). truth counts what happened to each paper above the cap."""
+    rng = np.random.default_rng(seed)
+    m0, m1 = mid(start), mid(end)
+    base = rng.gamma(0.25, 1.0, people)                       # heavy tail in long-run output
+    base *= 0.35 / base.mean()
+    pool = rng.integers(0, people, (people, 6))               # each person's regular co-authors
+    size = np.minimum(rng.poisson(team_mean, people), 6)      # 0 = always solo
+    lead, month, time = [], [], []
+    for t in range(m0, m1 + 1):
+        k = t - m0
+        shape = 1.2 * np.exp(-heavy_growth * k)               # monthly bursts get burstier
+        lam = base * rng.gamma(shape, 1 / shape, people) * np.exp(growth * k + season * np.sin(2 * np.pi * (t % 12) / 12))
+        n = rng.poisson(lam)
+        l = np.repeat(np.arange(people), n)
+        lead.append(l); month.append(np.full(len(l), t)); time.append(rng.random(len(l)))
+    lead, month, time = map(np.concatenate, (lead, month, time))
+    n = len(lead)
+    clicks_lead = rng.random(n) < lead_submits
+    nteam = np.where(size[lead] > 0, rng.integers(1, np.maximum(size[lead], 1) + 1), 0)
+    who = np.where(clicks_lead | (nteam == 0), lead, pool[lead, rng.integers(0, 6, n) % np.maximum(nteam, 1)])
+    df = pd.DataFrame(dict(lead=lead, month=month, time=time, who=who, nteam=nteam))
+    truth = dict(rotated=0, deferred=0, gone=0)
+    if cap_month is not None:
+        df = _impose_cap(df, cap_month, m1, rotate, defer, pool, rng, truth)
+    alias = np.arange(people)                                 # some people share a name with someone else
+    twins = rng.random(people) < shared_names
+    alias[twins] = rng.integers(0, people, twins.sum())
+    name = np.array([f"p{i}" for i in range(people)])[alias]
+    y, m = df.month // 12, df.month % 12 + 1
+    begin = pd.to_datetime(dict(year=y, month=m, day=1), utc=True)
+    out = pd.DataFrame(dict(
+        id=np.arange(len(df)).astype(str), submitter=name[df.who],
+        v1=begin + pd.to_timedelta(df.time * 28 * 86400, unit="s"),
+        authors=[[name[l], *name[pool[l, :k]]] for l, k in zip(df.lead, df.nteam)], primary="cs.LG", group="cs"))
+    return out.sort_values("v1").reset_index(drop=True), truth
+
+
+def _impose_cap(df, cap_month, last, rotate, defer, pool, rng, truth):
+    keep = [df[df.month < cap_month]]
+    queue = []
+    for t in range(cap_month, last + 1):
+        now = pd.concat([pd.DataFrame(queue, columns=df.columns), df[df.month == t]]).sort_values("time")
+        used, rows, queue = {}, [], []
+        for r in now.itertuples(index=False):
+            if used.get(r.who, 0) < CAP:
+                used[r.who] = used.get(r.who, 0) + 1
+                rows.append(r); continue
+            u = rng.random()
+            mates = [a for a in (r.lead, *pool[r.lead, :r.nteam]) if used.get(a, 0) < CAP]
+            if u < rotate and mates:
+                a = mates[rng.integers(len(mates))]
+                used[a] = used.get(a, 0) + 1
+                truth["rotated"] += 1
+                rows.append(r._replace(who=a))
+            elif rotate <= u < rotate + defer:
+                truth["deferred"] += 1
+                queue.append(r._replace(month=t + 1, time=rng.random() * 0.03))  # first day of next month
+            else:
+                truth["gone"] += 1
+        keep.append(pd.DataFrame(rows, columns=df.columns))
+    return pd.concat(keep, ignore_index=True)

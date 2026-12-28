@@ -6,7 +6,7 @@ requires-python = ">=3.11"
 dependencies = ["pandas>=2.2", "pyarrow", "numpy", "scipy", "matplotlib"]
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = ["pytest", "pytest-xdist"]
 
 [build-system]
 requires = ["setuptools>=68"]

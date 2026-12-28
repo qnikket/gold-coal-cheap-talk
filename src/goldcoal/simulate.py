@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 from .panel import CAP, mid
+from .parse import archive_group
 
 
 def simulate(seed=0, people=9000, start="2022-01", end="2026-12", growth=0.012, season=0.15, heavy_growth=0.006,
@@ -40,12 +41,13 @@ def simulate(seed=0, people=9000, start="2022-01", end="2026-12", growth=0.012, 
     twins = rng.random(people) < shared_names
     alias[twins] = rng.integers(0, people, twins.sum())
     name = np.array([f"p{i}" for i in range(people)])[alias]
+    field = rng.choice(["cs.LG", "cs.DS", "math.CO", "hep-th", "econ.GN"], people, p=[.3, .15, .2, .25, .1])
     y, m = df.month // 12, df.month % 12 + 1
     begin = pd.to_datetime(dict(year=y, month=m, day=1), utc=True)
     out = pd.DataFrame(dict(
         id=np.arange(len(df)).astype(str), submitter=name[df.who],
         v1=begin + pd.to_timedelta(df.time * 28 * 86400, unit="s"),
-        authors=[[name[l], *name[pool[l, :k]]] for l, k in zip(df.lead, df.nteam)], primary="cs.LG", group="cs"))
+        authors=[[name[l], *name[pool[l, :k]]] for l, k in zip(df.lead, df.nteam)], primary=field[df.lead], group=[archive_group(f) for f in field[df.lead]]))
     return out.sort_values("v1").reset_index(drop=True), truth
 
 

@@ -7,7 +7,7 @@ CAP_MONTH = mid("2026-10")
 
 
 def run(seed, **kw):
-    p, truth = simulate.simulate(seed=seed, people=20000, start="2023-01", cap_month=CAP_MONTH if kw else None, **{k: v for k, v in kw.items() if v is not None})
+    p, truth = simulate.simulate(seed=seed, cap_month=CAP_MONTH if kw else None, **{k: v for k, v in kw.items() if v is not None})
     return displace.add_links(p), truth
 
 
@@ -31,11 +31,21 @@ def test_no_cap_gives_no_effect():
     assert abs(np.mean(T)) < 0.08, T
 
 
-def test_heavy_month_selection_really_does_mean_revert_in_the_simulation():
+def test_simulation_looks_like_arxiv():
     p, _ = run(1)
+    m = monthly(p).loc[mid("2026-07"):mid("2026-09")].sum()
+    assert 0.02 < m.N3p / m.N < 0.05 and 0.08 < m.N2 / m.N < 0.14
+    assert 0.04 < m.X / m.B < 0.09
     n = p.groupby(["submitter", "month"]).size().unstack(fill_value=0)
+    n = n[~n.index.isin([f"p{i}" for i in range(80)])]        # leave out the shared names
     busy = n[mid("2026-08")] > 2
-    assert n.loc[busy, mid("2026-09")].mean() < 0.6 * n.loc[busy, mid("2026-08")].mean()
+    assert 0.3 < n.loc[busy, mid("2026-09")].mean() < 0.9     # busy months do not persist
+
+
+def test_shared_names_leave_a_residual_that_the_estimator_nets_out():
+    p, _ = run(2, rotate=0.0)
+    m = monthly(p)
+    assert 0.01 < (m.X / m.B)[mid("2026-10")] < 0.04
 
 
 @pytest.mark.parametrize("rot,dfr", [(0.0, 0.0), (0.6, 0.0), (0.3, 0.4)])

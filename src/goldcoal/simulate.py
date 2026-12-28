@@ -1,8 +1,10 @@
 """A fake arXiv with known answers, used to test every estimator before it sees real data.
 
-People differ a lot in how much they write (gamma rates), and each person's rate is
-redrawn around their mean every month, so busy months are followed by ordinary ones.
-Volume grows and has seasons. Papers have teams; the lead usually clicks submit.
+Calibrated to arXiv: about 3% of active submitters post three or more papers in a month,
+about 4 papers per 100 sit above the cap, and someone with 3+ papers averages roughly half
+a paper the next month. A few very common names are shared by many people, which leaves
+about 2 papers per 100 "above the cap" even when everyone obeys it. Volume grows and has
+seasons. Papers have teams; the lead usually clicks submit.
 """
 import numpy as np
 import pandas as pd
@@ -11,19 +13,18 @@ from .panel import CAP, mid
 from .parse import archive_group
 
 
-def simulate(seed=0, people=9000, start="2022-01", end="2026-12", growth=0.012, season=0.15, heavy_growth=0.006,
-             team_mean=2.5, lead_submits=0.85, shared_names=0.02, cap_month=None, rotate=0.0, defer=0.0):
+def simulate(seed=0, people=150_000, start="2023-01", end="2026-12", growth=0.012, season=0.15, heavy_growth=0.004,
+             team_mean=2.5, lead_submits=0.85, shared_names=0.032, cap_month=None, rotate=0.0, defer=0.0):
     """Return (papers, truth). truth counts what happened to each paper above the cap."""
     rng = np.random.default_rng(seed)
     m0, m1 = mid(start), mid(end)
-    base = rng.gamma(0.25, 1.0, people)                       # heavy tail in long-run output
-    base *= 0.35 / base.mean()
+    base = rng.gamma(0.4, 0.08 / 0.4, people)                 # long-run papers per month, at the end date
     pool = rng.integers(0, people, (people, 6))               # each person's regular co-authors
     size = np.minimum(rng.poisson(team_mean, people), 6)      # 0 = always solo
     lead, month, time = [], [], []
     for t in range(m0, m1 + 1):
-        k = t - m0
-        shape = 1.2 * np.exp(-heavy_growth * k)               # monthly bursts get burstier
+        k = t - m1                                            # <= 0: months before the end date
+        shape = 1.5 * np.exp(-heavy_growth * k)               # bursts were milder in the past
         lam = base * rng.gamma(shape, 1 / shape, people) * np.exp(growth * k + season * np.sin(2 * np.pi * (t % 12) / 12))
         n = rng.poisson(lam)
         l = np.repeat(np.arange(people), n)
@@ -37,9 +38,9 @@ def simulate(seed=0, people=9000, start="2022-01", end="2026-12", growth=0.012, 
     truth = dict(rotated=0, deferred=0, gone=0)
     if cap_month is not None:
         df = _impose_cap(df, cap_month, m1, rotate, defer, pool, rng, truth)
-    alias = np.arange(people)                                 # some people share a name with someone else
-    twins = rng.random(people) < shared_names
-    alias[twins] = rng.integers(0, people, twins.sum())
+    alias = np.arange(people)
+    common = rng.random(people) < shared_names                # about 60 people per common name
+    alias[common] = rng.integers(0, max(people // 1900, 1), common.sum())
     name = np.array([f"p{i}" for i in range(people)])[alias]
     field = rng.choice(["cs.LG", "cs.DS", "math.CO", "hep-th", "econ.GN"], people, p=[.3, .15, .2, .25, .1])
     y, m = df.month // 12, df.month % 12 + 1

@@ -8,7 +8,7 @@ def series(x, B=10_000, start="2022-01"):
     """Monthly frame with a given above-cap ratio path."""
     x = np.asarray(x, float)
     i = np.arange(mid(start), mid(start) + len(x))
-    return pd.DataFrame(dict(B=B, X=x * B, P=(1 + x) * B, N=8000, N1=7000, N2=700 * np.ones(len(x)), N3p=300 * np.ones(len(x))), index=i)
+    return pd.DataFrame(dict(B=B, X=x * B, P=(1 + x) * B, N=8000.0, N1=7000, N2=700 * np.ones(len(x)), N3p=300 * np.ones(len(x))), index=i)
 
 
 def test_pure_seasonality_and_steady_growth_give_zero():

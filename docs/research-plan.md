@@ -35,12 +35,27 @@ I found no empirical evaluation of any cap, quota or fee. That is the opening.
 | September | 26,646 | 40,363 | +51% |
 | **October (cap starts)** | 27,692 | 42,152 | +52% |
 | **November** | 23,478 | 41,912 | **+79%** |
+| December (2026 to the 28th) | 25,075 | 41,457 | +65% so far |
 
 Growth *accelerated* after the cap. That alone doesn't show the cap failed, but it says the flood isn't coming from the people the cap restrains.
 
-**The cap probably touches very few papers.** In arXiv's public 2017–2019 metadata, only 1.6–1.7% of submitter-months exceed two papers, and 2.6–2.9% of papers sit above the cap. About a fifth of those are solo-authored. The 2026 share is unknown, and it is the first thing to measure.
+**The cap does bind, but on a thin slice.** I pulled arXiv metadata for every paper posted from September to December 2026 and counted papers per submitter name:
 
-**The obvious design would have failed.** Among submitters with three or more papers in a month, the average the next month is 0.66, and only 5.8% exceed two again. So "compare heavy submitters before and after October" would show a huge drop with no policy at all. It is the Renault–Bergeaud–Bosquet critique in mirror image, and it rules out the exposure DiD in your Section 4.
+| | Sept (before) | Oct | Nov | Dec (partial) |
+|---|---|---|---|---|
+| Submitters | 32,836 | 36,622 | 34,881 | 33,693 |
+| Share posting exactly 2 | 10.6% | 13.5% | 13.7% | 13.2% |
+| Share posting exactly 3 | 2.6% | 0.8% | 0.7% | 0.8% |
+| **Papers above the cap** | **5.4%** | **2.1%** | **2.0%** | **2.2%** |
+
+- *It binds.* Submitters pile up at two, as a binding cap predicts. In 2017–2019 only 2.6–2.9% of papers sat above two, so heavy submitting had about doubled.
+- *It is small.* The drop is worth about 1,400 papers a month. October alone ran about 14,500 papers above the previous October. The cap offset roughly a tenth of one year's growth.
+- *Some papers were only delayed.* Before the cap, people with two or more papers in a month were slightly more likely than one-paper people to post on the 1st or 2nd of the next month (12.7% against 10.9%). After it, the gap widened to 15.9% against 10.1% in November, and 16.6% against 10.9% in December.
+- *Solo authors may be hit harder.* From September to October, above-cap solo papers fell 68% and above-cap team papers fell 55%.
+
+Treat all of this as a first look. It is a raw before-and-after comparison with one pre-cap month and no seasonal adjustment. The remaining 2% above the cap is probably shared names and exemptions, which I haven't separated.
+
+**The obvious design would have failed.** In the 2017–2019 data, among submitters with three or more papers in a month, the average the next month is 0.66, and only 5.8% exceed two again. So "compare heavy submitters before and after October" would show a huge drop with no policy at all. It is the Renault–Bergeaud–Bosquet critique in mirror image, and it rules out the exposure DiD in your Section 4.
 
 **Corrections to the blueprint**
 
@@ -169,13 +184,13 @@ The cap is well aimed if $\rho > 1$. Then test self-ranking: do capped authors' 
 
 **Step 5. Who pays?** Show the burden by team size, prior record and country.
 
-**Is there enough data?** January–September 2026 has about 270,700 papers. At the 2017–19 share, roughly 7,500 sit above the cap. If 8% of papers have an unmatched reference, comparing them with 40,000 others detects a gap of about 1 percentage point (80% power). The 8% is my assumption, to be replaced in week 1.
+**Is there enough data?** January–September 2026 has about 270,700 papers. Between 7,500 (at the 2017–19 share) and 14,700 (at September's share) sit above the cap. Taking the low end: if 8% of papers have an unmatched reference, comparing 7,500 with 40,000 others detects a gap of about 1 percentage point (80% power). The 8% is my assumption, to be replaced in week 1.
 
 **What each result would mean**
 
 | Finding | Message |
 |---|---|
-| Few papers bound, $\rho \le 1$ | The flagship anti-slop policy hits the wrong people. |
+| $\rho \le 1$ | The flagship anti-slop policy hits the wrong people. |
 | $\rho > 1$, papers mostly gone | Self-screening works; first field evidence. |
 | $\rho > 1$, papers mostly rotated or deferred | Right target, leaky rule; count co-authors. |
 | Burden falls on solo and newcomer authors | The cap rebuilds the tax AI had removed. |
@@ -198,7 +213,7 @@ The cap is well aimed if $\rho > 1$. Then test self-ranking: do capped authors' 
 
 | Dates | Work | Done when |
 |---|---|---|
-| 28 Dec – 3 Jan | Pull 2022–26 metadata; check the submitter field; Step 1 | We know the 2026 share above the cap |
+| 28 Dec – 3 Jan | Pull 2022–25 metadata for seasonal baselines; separate shared names; finish Step 1 | Bite and growth split are final |
 | 4 – 10 Jan | Post analysis plan; placebo gate; Step 2 | Placebos are flat |
 | 11 – 24 Jan | Reference checking on sampled PDFs; Step 3 | $\rho$ has a confidence interval |
 | 25 Jan – 7 Feb | Steps 4–5; full draft | Five exhibits, complete text |
@@ -208,7 +223,7 @@ The cap is well aimed if $\rho > 1$. Then test self-ranking: do capped authors' 
 
 That is seven weeks instead of twelve. Coding and drafting on my side take hours, not weeks. The calendar is set by download limits, the 13 January OpenAlex release and human reading time.
 
-**Go / no-go on 3 January.** If under 2% of September 2026 papers are above the cap and nothing bunches at two, drop Step 2 and write a shorter paper from Steps 1, 3 and 4: *where the coal is, and which rules would find it.* It needs no causal claim and could be out sooner.
+**Go / no-go: passed on 28 December.** The bar was at least 2% of September 2026 papers above the cap, plus visible bunching at two. We got 5.4% and clear bunching. The next gate is 10 January: if the same estimator finds "bunching" in October 2024 or 2025, when there was no cap, drop Step 2 and write a shorter paper from Steps 1, 3 and 4, *where the coal is, and which rules would find it.*
 
 **Shape.** Write it short: about 6,000 words and five exhibits. Short papers are quicker to write, referee and revise.
 

@@ -1,0 +1,7 @@
+# Personal-level data never enters this (public) repository.
+data/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.venv/

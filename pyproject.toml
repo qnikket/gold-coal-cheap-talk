@@ -1,0 +1,20 @@
+[project]
+name = "goldcoal"
+version = "0.1.0"
+description = "Who does a submission cap screen out? Evidence from arXiv's October 2026 rule"
+requires-python = ">=3.11"
+dependencies = ["pandas>=2.2", "pyarrow", "numpy", "scipy", "matplotlib"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

@@ -24,8 +24,8 @@ One author, one reader, one paper that looks good. The reader can't tell real wo
 
 Three combinations do all the work:
 
-- $B=(1-r)\,b-r\,W$ is what being read is worth to a faker.
-- $k=\dfrac{(1-p)\,\ell}{p\,g}$ is how many real papers the reader needs for each fake. An unknown author has $k>1$.
+- $B=(1-r)b-rW$ is what being read is worth to a faker.
+- $k=\dfrac{(1-p)\ell}{pg}$ is how many real papers the reader needs for each fake. An unknown author has $k>1$.
 - $\rho=\dfrac{c/B}{e/b}$ is how much harder faking is than doing.
 
 ## Results
@@ -35,7 +35,7 @@ Three combinations do all the work:
 | 1 | Cheap faking caps how often an unknown author is read: $\Pr(\text{read})\le c/B$ in every equilibrium | `Lockout.unknown_bound` |
 | 2 | Once $c/B<e/b$, no unknown author does honest work in any equilibrium | `Lockout.lockout` |
 | 3 | A known author can still be read every time, however cheap faking gets | `Lockout.known_is_read` |
-| 4 | Let AI cut $e$ and $c$ at the same rate. Unknown authors gain access, then lose it: $\Pr(\text{read})=\min(1,\,Ue/b)$ | `Door.the_door` |
+| 4 | Let AI cut $e$ and $c$ at the same rate. Unknown authors gain access, then lose it: $\Pr(\text{read})=\min(1, Ue/b)$ | `Door.the_door` |
 | 5 | At $\rho=1$, good-looking work says nothing beyond the author's name | `Door.cheap_talk` |
 
 In result 4, people differ in their costs, and $U$ is the turning point up to which honest work is common enough for reading to pay. `the_door` takes $U$ as given. `Door.the_door_even` doesn't need to: when costs are spread evenly, it proves that $U$ exists and equals $\rho/k$.
